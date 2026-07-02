@@ -1,0 +1,51 @@
+#include <iostream>
+using namespace std;
+
+// Funcion requerida por el enunciado para calcular la serie
+double CalcularSenoTaylor(double x, int n) {
+    double seno = 0.0;
+    for (int i = 0; i < n; i++) {
+        double numerador = 1.0;
+        for (int j = 0; j < (2 * i + 1); j++) numerador *= x;
+        
+        double denominador = 1.0;
+        for (int j = 1; j <= (2 * i + 1); j++) denominador *= j;
+        
+        if (i % 2 == 0) seno += (numerador / denominador);
+        else seno -= (numerador / denominador);
+    }
+    return seno;
+}
+int main() {
+    double PI = 3.141592653589793;
+    double angulo, s, c, cos_cuadrado, tan;
+    
+    cout << "Angulo          | Tangente" << endl;
+    cout << "--------------------------" << endl;
+    
+    for (int k = 0; k <= 16; k++) {
+        angulo = (k * PI) / 8.0;
+        s = CalcularSenoTaylor(angulo, 10);
+        
+        cos_cuadrado = 1.0 - (s * s);
+        if (cos_cuadrado < 0) cos_cuadrado = 0;
+        
+        double raiz = cos_cuadrado, temp = 0;
+        while(raiz != temp) {
+            temp = raiz;
+            if (raiz != 0) raiz = (cos_cuadrado/raiz + raiz)/ 2;
+        }
+        c = raiz;
+
+        if (angulo > PI/2 && angulo < 3*PI/2) c = -c;
+
+        if (c > -0.0000001 && c < 0.0000001) {
+            cout << "pi/8 * " << k << "  | infinito" << endl;
+        } else {
+            tan = s / c;
+            cout << "pi/8 * " << k << "  | " << tan << endl;
+        }
+    }
+    return 0;
+}
+

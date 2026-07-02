@@ -1,0 +1,131 @@
+#include <iostream>
+#include <vector>
+#include <chrono>
+#include <cstdlib>
+#include <ctime>
+
+using namespace std;
+using namespace std::chrono;
+
+// =========================================================
+// 1. BUBBLE SORT (El lento pero seguro)
+// =========================================================
+void bubbleSort(vector<int>& vec) {
+    int n = vec.size();
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (vec[j] > vec[j + 1]) {
+                swap(vec[j], vec[j + 1]);
+            }
+        }
+    }
+}
+
+// =========================================================
+// 2. MERGE SORT (El rey del "Divide y Venceras")
+// =========================================================
+
+// Funcion auxiliar para mezclar dos mitades ordenadas
+void merge(vector<int>& vec, int izq, int medio, int der) {
+    int n1 = medio - izq + 1;
+    int n2 = der - medio;
+
+    // Vectores temporales
+    vector<int> L(n1), R(n2);
+
+    // Copiar datos a los vectores temporales
+    for (int i = 0; i < n1; i++) L[i] = vec[izq + i];
+    for (int j = 0; j < n2; j++) R[j] = vec[medio + 1 + j];
+
+    int i = 0, j = 0, k = izq;
+
+    // Mezclar los vectores temporales de vuelta al vector principal
+    while (i < n1 && j < n2) {
+        if (L[i] <= R[j]) {
+            vec[k] = L[i];
+            i++;
+        } else {
+            vec[k] = R[j];
+            j++;
+        }
+        k++;
+    }
+
+    // Copiar los elementos restantes de L (si hay)
+    while (i < n1) {
+        vec[k] = L[i];
+        i++;
+        k++;
+    }
+
+    // Copiar los elementos restantes de R (si hay)
+    while (j < n2) {
+        vec[k] = R[j];
+        j++;
+        k++;
+    }
+}
+
+// Funcion recursiva principal de Merge Sort
+void mergeSort(vector<int>& vec, int izq, int der) {
+    if (izq < der) {
+        int medio = izq + (der - izq) / 2;
+
+        // Ordenar la primera y segunda mitad
+        mergeSort(vec, izq, medio);
+        mergeSort(vec, medio + 1, der);
+
+        // Mezclar las mitades ordenadas
+        merge(vec, izq, medio, der);
+    }
+}
+
+// Wrapper para llamar a Merge Sort mas facil
+void ordenarMergeSort(vector<int>& vec) {
+    if (!vec.empty()) {
+        mergeSort(vec, 0, vec.size() - 1);
+    }
+}
+
+// =========================================================
+// 3. MAIN: COMPARACION DE RENDIMIENTO
+// =========================================================
+int main() {
+    srand(time(0));
+    int N = 10000; // 10,000 elementos para que se note la diferencia
+
+    cout << "=========================================\n";
+    cout << "     BATALLA: MERGE SORT vs BUBBLE SORT  \n";
+    cout << "=========================================\n";
+    cout << "Generando " << N << " numeros aleatorios...\n\n";
+
+    vector<int> datos_originales(N);
+    for (int i = 0; i < N; i++) {
+        datos_originales[i] = rand() % 100000;
+    }
+
+    // Hacemos copias para que ambos ordenen los mismos datos exactos
+    vector<int> copia_bubble = datos_originales;
+    vector<int> copia_merge = datos_originales;
+
+    // --- MIDIENDO BUBBLE SORT ---
+    cout << "-> Iniciando Bubble Sort... \n";
+    auto inicio_bubble = high_resolution_clock::now();
+    bubbleSort(copia_bubble);
+    auto fin_bubble = high_resolution_clock::now();
+    auto duracion_bubble = duration_cast<milliseconds>(fin_bubble - inicio_bubble);
+    cout << "   [!] Tiempo Bubble Sort: " << duracion_bubble.count() << " ms.\n\n";
+
+    // --- MIDIENDO MERGE SORT ---
+    cout << "-> Iniciando Merge Sort... \n";
+    auto inicio_merge = high_resolution_clock::now();
+    ordenarMergeSort(copia_merge);
+    auto fin_merge = high_resolution_clock::now();
+    auto duracion_merge = duration_cast<milliseconds>(fin_merge - inicio_merge);
+    cout << "   [✓] Tiempo Merge Sort: " << duracion_merge.count() << " ms.\n";
+
+    cout << "=========================================\n";
+
+    return 0;
+}
+

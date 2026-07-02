@@ -1,0 +1,65 @@
+#include <iostream>
+#include <vector>
+#include <algorithm> // Necesaria para std::sort
+
+using namespace std;
+
+/**
+ * @brief Función auxiliar para imprimir vectores con formato {a,b,c}
+ */
+void imprimirVector(const vector<int>& vec) {
+    cout << "{";
+    for (size_t i = 0; i < vec.size(); i++) {
+        cout << vec[i];
+        if (i < vec.size() - 1) {
+            cout << ",";
+        }
+    }
+    cout << "}\n";
+}
+
+/**
+ * @brief Ordena el vector: Pares primero (ascendente) e Impares después (descendente)
+ */
+void ordenarParesImpares(vector<int>& vec) {
+    // Usamos std::sort con una expresión lambda como tercer parámetro
+    sort(vec.begin(), vec.end(), [](int a, int b) {
+        bool a_es_par = (a % 2 == 0);
+        bool b_es_par = (b % 2 == 0);
+
+        // Regla 1: Si 'a' es par y 'b' es impar, 'a' tiene prioridad
+        if (a_es_par && !b_es_par) {
+            return true; 
+        }
+        // Regla 2: Si 'a' es impar y 'b' es par, 'b' tiene prioridad
+        if (!a_es_par && b_es_par) {
+            return false; 
+        }
+        // Regla 3: Si AMBOS son pares, se ordenan de forma ascendente
+        if (a_es_par && b_es_par) {
+            return a < b; 
+        }
+        // Regla 4: Si AMBOS son impares, se ordenan de forma descendente
+        return a > b; 
+    });
+}
+
+int main() {
+    cout << "--- ORDENAMIENTO COMBINADO: PARES E IMPARES ---\n\n";
+
+    // Vector de prueba según el requerimiento
+    vector<int> numeros = {1, 2, 3, 4, 5, 6};
+
+    cout << "-> Vector original: ";
+    imprimirVector(numeros);
+
+    // Llamada a la función
+    ordenarParesImpares(numeros);
+
+    cout << "-> Vector ordenado: ";
+    imprimirVector(numeros);
+
+    cout << "\n-----------------------------------------------\n";
+
+    return 0;
+}

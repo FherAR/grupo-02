@@ -1,0 +1,45 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    int M;
+    double numero, sumaInversos = 0, producto = 1;
+    double mediaArmonica, mediaGeometrica, diferencia;
+    double bajo, alto, medio, potenciaMedio;
+
+    cout << "Ingrese la cantidad de numeros (M): ";
+    cin >> M;
+
+    for (int i = 1; i <= M; i++) {
+        cout << "Ingrese el numero " << i << ": ";
+        cin >> numero;
+        sumaInversos += (1.0 / numero);
+        producto *= numero;
+    }
+
+    mediaArmonica = M / sumaInversos;
+    bajo = 0;
+    if (producto > 1) alto = producto;
+    else alto = 1;
+
+    for (int i = 1; i <= 50; i++) {
+        medio = (bajo + alto) / 2.0;
+        potenciaMedio = 1;
+        for (int j = 1; j <= M; j++) {
+            potenciaMedio *= medio;
+        }
+        if (potenciaMedio > producto) alto = medio;
+        else bajo = medio;
+    }
+    mediaGeometrica = medio;
+
+    diferencia = mediaArmonica - mediaGeometrica;
+    if (diferencia < 0) diferencia = diferencia * -1;
+
+    cout << "Media Armonica: " << mediaArmonica << endl;
+    cout << "Media Geometrica: " << mediaGeometrica << endl;
+    cout << "Diferencia absoluta: " << diferencia << endl;
+    return 0;
+}
+
+

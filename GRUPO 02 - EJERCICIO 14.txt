@@ -1,0 +1,73 @@
+#include <iostream>
+#include <vector>
+#include <string>
+
+using namespace std;
+
+/**
+ * @brief Función genérica para imprimir los elementos de un vector.
+ * Se usa 'const' y referencia '&' para optimizar el uso de memoria (evita copias).
+ */
+template <typename T>
+void imprimirVector(const vector<T>& vec) {
+    cout << "[ ";
+    for (const auto& elemento : vec) {
+        cout << elemento << " ";
+    }
+    cout << "]" << endl;
+}
+
+/**
+ * @brief Función genérica que ordena un vector utilizando el método de Inserción.
+ * Recibe el vector por referencia (&) para modificar directamente el original.
+ */
+template <typename T>
+void ordenarVector(vector<T>& vec) {
+    int n = vec.size();
+    for (int i = 1; i < n; i++) {
+        T clave = vec[i];
+        int j = i - 1;
+
+        // Mueve los elementos que son mayores que la 'clave' una posición adelante
+        while (j >= 0 && vec[j] > clave) {
+            vec[j + 1] = vec[j];
+            j = j - 1;
+        }
+        vec[j + 1] = clave;
+    }
+}
+
+int main() {
+    cout << "=========================================\n";
+    cout << "   ALGORITMO DE ORDENAMIENTO GENERICO    \n";
+    cout << "=========================================\n";
+
+    // --- PRUEBA 1: Ordenando un vector de números decimales (double) ---
+    cout << "\n1. Probando con un vector de decimales (double):" << endl;
+    vector<double> notas = {14.5, 19.2, 11.0, 08.5, 16.4};
+    
+    cout << " -> Estado inicial: ";
+    imprimirVector(notas);
+    
+    ordenarVector(notas);
+    
+    cout << " -> Estado ordenado: ";
+    imprimirVector(notas);
+    cout << "-----------------------------------------\n";
+
+
+    // --- PRUEBA 2: Ordenando un vector de textos (string) ---
+    cout << "\n2. Probando con un vector de textos (string):" << endl;
+    vector<string> cursos = {"Programacion", "Calculo", "Algebra", "Fisica"};
+    
+    cout << " -> Estado inicial: ";
+    imprimirVector(cursos);
+    
+    ordenarVector(cursos); // Los strings se ordenan automáticamente en orden alfabético
+    
+    cout << " -> Estado ordenado: ";
+    imprimirVector(cursos);
+    cout << "=========================================\n";
+
+    return 0;
+}

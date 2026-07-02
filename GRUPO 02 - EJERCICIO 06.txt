@@ -1,0 +1,32 @@
+
+#include <iostream>
+using namespace std;
+
+int main() {
+    int d1, m1, a1, d2, m2, a2;
+    cout << "Ingrese el dia de la primera fecha (0 para salir): ";
+    cin >> d1;
+
+    while (d1 != 0) {
+        cout << "Ingrese mes y ano de la primera fecha: ";
+        cin >> m1 >> a1;
+        cout << "Ingrese dia, mes y ano de la segunda fecha: ";
+        cin >> d2 >> m2 >> a2;
+
+        if (a1 < a2) cout << "La fecha 1 es anterior\n";
+        else if (a1 > a2) cout << "La fecha 2 es anterior\n";
+        else if (m1 < m2) cout << "La fecha 1 es anterior\n";
+        else if (m1 > m2) cout << "La fecha 2 es anterior\n";
+        else if (d1 < d2) cout << "La fecha 1 es anterior\n";
+        else if (d1 > d2) cout << "La fecha 2 es anterior\n";
+        else cout << "Ambas fechas son iguales\n";
+
+        cout << "Ingrese el dia de la primera fecha (0 para salir): ";
+        cin >> d1;
+    }
+    return 0;
+}
+
+
+
+

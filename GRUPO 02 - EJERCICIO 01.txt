@@ -1,0 +1,83 @@
+#include <iostream>
+#include <vector>
+#include <numeric> // Necesaria para std::accumulate
+#include <cstdlib> // Para rand() y srand()
+#include <ctime>   // Para time()
+
+using namespace std;
+
+/**
+ * @brief Función para imprimir el vector de forma amigable
+ */
+void imprimirVector(const vector<int>& vec) {
+    cout << "[ ";
+    for (int num : vec) {
+        cout << num << " ";
+    }
+    cout << "]" << endl;
+}
+
+int main() {
+    // Inicializar semilla para los números aleatorios
+    srand(time(0));
+
+    int opcion, n;
+
+    cout << "=========================================\n";
+    cout << "        SUMA DE ELEMENTOS DE UN VECTOR   \n";
+    cout << "=========================================\n";
+    cout << "Elige tu metodo de ingreso:\n";
+    cout << "1. Ingresar los valores manualmente\n";
+    cout << "2. Generar valores aleatoriamente\n";
+    cout << "Opcion: ";
+    cin >> opcion;
+
+    // Validar la opción
+    if (opcion != 1 && opcion != 2) {
+        cout << "Opcion no valida. Saliendo del programa...\n";
+        return 1;
+    }
+
+    cout << "\nIngrese el tamano del vector (N): ";
+    cin >> n;
+
+    // Validar tamaño lógico
+    if (n <= 0) {
+        cout << "El tamano debe ser mayor a cero.\n";
+        return 1;
+    }
+
+    vector<int> numeros(n);
+
+    // Llenado del vector según la opción elegida
+    if (opcion == 1) {
+        cout << "\n--- Ingreso Manual ---\n";
+        for (int i = 0; i < n; i++) {
+            cout << "Elemento [" << i << "]: ";
+            cin >> numeros[i];
+        }
+    } else {
+        cout << "\n--- Generacion Aleatoria ---\n";
+        cout << "Generando valores aleatorios entre 1 y 100...\n";
+        for (int i = 0; i < n; i++) {
+            numeros[i] = rand() % 100 + 1;
+        }
+    }
+
+    // Mostrar el vector
+    cout << "\n> Vector generado:\n  ";
+    imprimirVector(numeros);
+
+    // =========================================================
+    // CALCULO DE LA SUMA TOTAL
+    // =========================================================
+    // std::accumulate(inicio, fin, valor_inicial)
+    int suma_total = accumulate(numeros.begin(), numeros.end(), 0);
+
+    // Mostrar el resultado final
+    cout << "\n=========================================\n";
+    cout << "  [✓] LA SUMA TOTAL ES: " << suma_total << "\n";
+    cout << "=========================================\n";
+
+    return 0;
+}

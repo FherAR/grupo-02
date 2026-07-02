@@ -1,0 +1,103 @@
+#include <iostream>
+#include <vector>
+#include <iomanip>
+
+using namespace std;
+
+/**
+ * @brief Imprime la matriz en consola con un formato limpio.
+ */
+void imprimirMatriz(const vector<vector<int>>& matriz) {
+    int n = matriz.size();
+    for (int i = 0; i < n; i++) {
+        cout << "  | ";
+        for (int j = 0; j < n; j++) {
+            cout << setw(3) << matriz[i][j] << " ";
+        }
+        cout << " |" << endl;
+    }
+}
+
+/**
+ * @brief Genera una matriz identidad de tamaño NxN.
+ */
+vector<vector<int>> generarIdentidad(int n) {
+    // Inicializamos una matriz de NxN llena de ceros (0)
+    vector<vector<int>> I(n, vector<int>(n, 0));
+
+    // Colocamos unos (1) unicamente en la diagonal principal
+    for (int i = 0; i < n; i++) {
+        I[i][i] = 1;
+    }
+    return I;
+}
+
+/**
+ * @brief Calcula la Traza (suma de la diagonal principal) de la matriz.
+ */
+int calcularTraza(const vector<vector<int>>& matriz) {
+    int traza = 0;
+    int n = matriz.size();
+    for (int i = 0; i < n; i++) {
+        traza += matriz[i][i];
+    }
+    return traza;
+}
+
+/**
+ * @brief Multiplica la matriz por un escalar (numero entero k).
+ */
+vector<vector<int>> multiplicarPorEscalar(const vector<vector<int>>& matriz, int k) {
+    int n = matriz.size();
+    vector<vector<int>> resultado = matriz; // Copiamos la matriz original
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            resultado[i][j] *= k;
+        }
+    }
+    return resultado;
+}
+
+int main() {
+    int n, escalar;
+
+    cout << "=========================================\n";
+    cout << "      GENERADOR DE MATRIZ IDENTIDAD      \n";
+    cout << "=========================================\n";
+
+    cout << "Ingrese la dimension (N) de la matriz cuadrada: ";
+    cin >> n;
+
+    if (n <= 0) {
+        cout << "[!] Error: La dimension debe ser mayor a 0.\n";
+        return 1;
+    }
+
+    // 1. Generar y mostrar la Matriz Identidad
+    vector<vector<int>> matrizIdentidad = generarIdentidad(n);
+    
+    cout << "\n> Matriz Identidad I(" << n << "x" << n << "):\n";
+    imprimirMatriz(matrizIdentidad);
+
+    // 2. Extra: Calculo de la Traza
+    int traza = calcularTraza(matrizIdentidad);
+    cout << "\n> Propiedad 1 - Traza de la matriz:\n";
+    cout << "  Tr(I) = " << traza << " (Matematicamente debe ser igual a N)\n";
+
+    // 3. Extra: Transformacion a Matriz Escalar
+    cout << "\n> Propiedad 2 - Multiplicacion por un escalar:\n";
+    cout << "  Ingrese un numero entero (k) para multiplicar la matriz: ";
+    cin >> escalar;
+
+    vector<vector<int>> matrizEscalar = multiplicarPorEscalar(matrizIdentidad, escalar);
+    
+    cout << "\n> Matriz Resultante (" << escalar << " * I):\n";
+    imprimirMatriz(matrizEscalar);
+
+    cout << "=========================================\n";
+
+    return 0;
+}
+
+

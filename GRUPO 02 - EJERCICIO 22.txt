@@ -1,0 +1,24 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    int n, val;
+    cout << "Ingrese la altura de la piramide (n): ";
+    cin >> n;
+
+    for (int i = 1; i <= n; i++) {
+        for (int espacios = 1; espacios <= (n - i); espacios++) {
+            cout << "  ";
+        }
+        for (int j = 0; j <= (i - 1); j++) {
+            val = (i + j) % 10;
+            cout << val << " ";
+        }
+        for (int j = (i - 2); j >= 0; j--) {
+            val = (i + j) % 10;
+            cout << val << " ";
+        }
+        cout << endl;
+    }
+    return 0;
+}

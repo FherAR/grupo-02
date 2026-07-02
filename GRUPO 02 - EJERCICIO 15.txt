@@ -1,0 +1,100 @@
+#include <iostream>
+#include <vector>
+#include <cstdlib>
+#include <ctime>
+
+using namespace std;
+
+/**
+ * @brief Imprime la matriz con un formato visual limpio.
+ */
+void imprimirMatriz(const vector<vector<int>>& matriz) {
+    int n = matriz.size();
+    for (int i = 0; i < n; i++) {
+        cout << "  | ";
+        for (int j = 0; j < n; j++) {
+            cout << matriz[i][j] << "\t";
+        }
+        cout << " |" << endl;
+    }
+}
+
+/**
+ * @brief Verifica si una matriz es simétrica.
+ * Está optimizada para revisar solo la mitad del arreglo O(N^2 / 2).
+ */
+bool esSimetrica(const vector<vector<int>>& matriz) {
+    int n = matriz.size();
+    
+    for (int i = 0; i < n; i++) {
+        // j empieza en 'i + 1' para omitir la diagonal principal 
+        // y solo evaluar la parte superior derecha de la matriz.
+        for (int j = i + 1; j < n; j++) {
+            if (matriz[i][j] != matriz[j][i]) {
+                return false; // A la primera diferencia, ya no es simétrica
+            }
+        }
+    }
+    return true; // Si terminó el bucle sin encontrar diferencias, es simétrica
+}
+
+int main() {
+    // Inicializar semilla para números aleatorios
+    srand(time(0)); 
+    
+    int opcion, n;
+
+    cout << "=========================================\n";
+    cout << "       VERIFICADOR DE MATRIZ SIMETRICA   \n";
+    cout << "=========================================\n";
+    cout << "Elige como quieres generar tu matriz:\n";
+    cout << "1. Ingresar los valores manualmente uwu\n";
+    cout << "2. Generar una matriz aleatoria\n";
+    cout << "Opcion: ";
+    cin >> opcion;
+
+    if (opcion != 1 && opcion != 2) {
+        cout << "Opcion invalida. Cerrando el programa...\n";
+        return 1;
+    }
+
+    cout << "\nIngrese la dimension (N) para la matriz cuadrada (NxN): ";
+    cin >> n;
+
+    // Crear la matriz dinámica
+    vector<vector<int>> matriz(n, vector<int>(n));
+
+    if (opcion == 1) {
+        cout << "\n--- Ingreso Manual ---\n";
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                cout << "Elemento [" << i << "][" << j << "]: ";
+                cin >> matriz[i][j];
+            }
+        }
+    } else {
+        cout << "\n--- Generacion Aleatoria ---\n";
+        cout << "Generando valores entre 0 y 9...\n";
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                matriz[i][j] = rand() % 10; // Números del 0 al 9
+            }
+        }
+    }
+
+    // Mostrar la matriz resultante
+    cout << "\n> Matriz generada:\n";
+    imprimirMatriz(matriz);
+
+    // Evaluar simetría e imprimir el veredicto
+    cout << "\n> Veredicto:\n";
+    if (esSimetrica(matriz)) {
+        cout << "  [✓] EXCELENTE: La matriz SI es simetrica.\n";
+    } else {
+        cout << "  [X] NOP: La matriz NO es simetrica.\n";
+    }
+
+    cout << "=========================================\n";
+    return 0;
+}
+

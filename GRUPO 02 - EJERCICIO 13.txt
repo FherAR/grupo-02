@@ -1,0 +1,134 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+#include <string> 
+#include <iomanip> 
+
+using namespace std;
+
+struct Producto {
+    string nombre;
+    double precio;
+    int cantidad;
+    double ahorro; 
+};
+
+bool verificar_login(const string& user_input, const string& pass_input) {
+    ifstream archivo_usuarios("usuarios.txt");
+    
+    if (!archivo_usuarios.is_open()) {
+        cerr << "Error: No se pudo encontrar la base de datos usuarios.txt" << endl;
+        return false;
+    }
+
+    string user_db, pass_db;
+    while (archivo_usuarios >> user_db >> pass_db) {
+        if (user_db == user_input && pass_db == pass_input) {
+            return true; 
+        }
+    }
+    return false; 
+}
+
+int main(){
+    string input_usuario, input_password;
+
+    cout << "--- AUTENTICACION REQUERIDA ---\n";
+    cout << "Usuario: ";
+    cin >> input_usuario;
+    cout << "Contrasena: ";
+    cin >> input_password;
+
+    if (!verificar_login(input_usuario, input_password)) {
+        cout << "\n[!] Acceso denegado. Credenciales incorrectas o usuario no registrado.\n";
+        return 1; 
+    }
+
+    cout << "\n[Acceso concedido]\n\n";
+
+    cin.ignore(256, '\n'); 
+
+    string nombre_usuario;
+    int edad_usuario;
+
+    cout << "--- SISTEMA DE GESTION UNMSM ---\n";
+    cout << "Ingrese su nombre completo: ";
+    getline(cin, nombre_usuario); 
+
+    cout << "Ingrese su edad: ";
+    cin >> edad_usuario;
+    
+    cout << "\n[Bienvenido, " << nombre_usuario << ". Procesando datos...]\n";
+
+    ifstream entrada("productos.txt");
+    
+    if (!entrada.is_open()) {
+        cerr << "Error: No se pudo encontrar productos.txt" << endl;
+        return 1;
+    }
+
+    ofstream salida("productos_descuento.txt"); 
+    ofstream reporte("beneficios.txt"); 
+
+    vector<Producto> lista;
+    Producto p;
+    string h1, h2, h3;
+
+    entrada >> h1 >> h2 >> h3;
+
+    double ahorro_total = 0.0; 
+    double suma_total_gastado = 0.0; 
+
+    while (entrada >> p.nombre >> p.precio >> p.cantidad) {
+        p.ahorro = 0.0; 
+        
+        if (p.cantidad > 5) {
+            double descuento_unitario = p.precio * 0.1; 
+            p.precio -= descuento_unitario;             
+            p.ahorro = descuento_unitario * p.cantidad; 
+        }
+        lista.push_back(p);
+    }
+
+    salida << left << setw(15) << "NOMBRE" 
+           << setw(10) << "PRECIO" 
+           << setw(10) << "CANTIDAD" 
+           << "TOTAL_GASTADO\n";
+    salida << "------------------------------------------------\n";
+
+    reporte << "REPORTE DE BENEFICIOS\n";
+    reporte << "Usuario: " << nombre_usuario << " | Edad: " << edad_usuario << "\n";
+    reporte << "----------------------\n";
+
+    for (auto &prod : lista) {
+        
+        double total_gastado = prod.precio * prod.cantidad;
+        suma_total_gastado += total_gastado; // <-- SUMAMOS AL TOTAL GENERAL
+
+        salida << left << setw(15) << prod.nombre 
+               << setw(10) << fixed << setprecision(2) << prod.precio 
+               << setw(10) << prod.cantidad 
+               << "S/. " << total_gastado << "\n";
+        
+        if (prod.ahorro > 0) {
+            reporte << prod.nombre << " | Ahorro total: S/. " << prod.ahorro << "\n";
+            ahorro_total += prod.ahorro; 
+        } else {
+            reporte << prod.nombre << " | Sin descuento.\n";
+        }
+    }
+
+    salida << "------------------------------------------------\n";
+    salida << "SUMA TOTAL GASTADO: S/. " << suma_total_gastado << "\n";
+
+    reporte << "----------------------\n";
+    reporte << "AHORRO TOTAL GENERAL: S/. " << ahorro_total << "\n";
+
+    entrada.close();
+    salida.close();
+    reporte.close(); 
+    
+    cout << "\nProceso terminado. Revisa 'productos_descuento.txt' y 'beneficios.txt'." << endl;
+    
+    return 0;
+}

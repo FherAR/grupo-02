@@ -1,0 +1,66 @@
+#include <iostream>
+#include <vector>
+#include <cstdlib> // Para rand() y srand()
+#include <ctime>   // Para time()
+#include <algorithm> // Para std::minmax_element
+
+using namespace std;
+
+/**
+ * @brief Imprime el vector en consola.
+ */
+void imprimirVector(const vector<int>& vec) {
+    cout << "[ ";
+    for (int num : vec) {
+        cout << num << " ";
+    }
+    cout << "]" << endl;
+}
+
+int main() {
+    // Inicializar la semilla para que los números cambien en cada ejecución
+    srand(time(0));
+    
+    int n;
+
+    cout << "=========================================\n";
+    cout << "        BUSQUEDA DE MAXIMO Y MINIMO      \n";
+    cout << "=========================================\n";
+    
+    cout << "Ingrese la cantidad de elementos aleatorios: ";
+    cin >> n;
+
+    if (n <= 0) {
+        cout << "[!] Error: El tamaño debe ser mayor a 0.\n";
+        return 1;
+    }
+
+    // Declarar el vector
+    vector<int> numeros(n);
+    
+    cout << "\n> Generando valores entre 0 y 999...\n";
+    for (int i = 0; i < n; i++) {
+        numeros[i] = rand() % 1000;
+    }
+
+    cout << "\n> Vector generado:\n  ";
+    imprimirVector(numeros);
+
+    // =========================================================
+    // LA MAGIA DE C++ MODERNO: Búsqueda simultánea
+    // =========================================================
+    // minmax_element devuelve un "pair" (par) de iteradores.
+    // .first apunta al valor mínimo y .second apunta al máximo.
+    auto resultado = minmax_element(numeros.begin(), numeros.end());
+
+    cout << "\n=========================================\n";
+    // Usamos el asterisco (*) para desreferenciar el iterador y ver el número real
+    cout << "  [v] VALOR MINIMO: " << *resultado.first << "\n";
+    cout << "  [^] VALOR MAXIMO: " << *resultado.second << "\n";
+    cout << "=========================================\n";
+
+    return 0;
+}
+
+
+

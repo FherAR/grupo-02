@@ -1,0 +1,75 @@
+#include <iostream>
+#include <iomanip> // Para alinear la matriz al imprimirla
+
+using namespace std;
+
+int main() {
+    int filas, columnas;
+
+    cout << "=========================================\n";
+    cout << "   MATRICES DINAMICAS CON DOBLE PUNTERO  \n";
+    cout << "=========================================\n";
+    
+    cout << "Ingrese el numero de filas: ";
+    cin >> filas;
+    cout << "Ingrese el numero de columnas: ";
+    cin >> columnas;
+
+    // ---------------------------------------------------------
+    // 1. CREACION DE LA MATRIZ DINAMICA (Asignacion de memoria)
+    // ---------------------------------------------------------
+    
+    // Creamos el arreglo principal de punteros (representa las filas)
+    int** matriz = new int*[filas];
+
+    // Recorremos cada fila y le asignamos un arreglo de enteros (las columnas)
+    for (int i = 0; i < filas; i++) {
+        matriz[i] = new int[columnas];
+    }
+
+    // ---------------------------------------------------------
+    // 2. MANIPULACION: Llenado de datos
+    // ---------------------------------------------------------
+    cout << "\n> Generando e insertando valores secuenciales...\n";
+    int contador = 1;
+    for (int i = 0; i < filas; i++) {
+        for (int j = 0; j < columnas; j++) {
+            matriz[i][j] = contador++; // Llenamos y aumentamos el contador
+        }
+    }
+
+    // ---------------------------------------------------------
+    // 3. MANIPULACION: Lectura e impresion
+    // ---------------------------------------------------------
+    cout << "\n--- Contenido de la Matriz (" << filas << "x" << columnas << ") ---\n";
+    for (int i = 0; i < filas; i++) {
+        cout << "  | ";
+        for (int j = 0; j < columnas; j++) {
+            // setw(4) asegura que cada numero ocupe 4 espacios, 
+            // manteniendo la cuadricula perfecta sin importar si tiene 1 o 3 digitos.
+            cout << setw(4) << matriz[i][j] << " ";
+        }
+        cout << " |\n";
+    }
+
+    // ---------------------------------------------------------
+    // 4. DESTRUCCION: Liberacion de memoria (¡CRUCIAL!)
+    // ---------------------------------------------------------
+    
+    // IMPORTANTE: La memoria se libera en el orden INVERSO al que se creo.
+    // Primero liberamos los arreglos de las columnas (las filas individuales).
+    for (int i = 0; i < filas; i++) {
+        delete[] matriz[i];
+    }
+    
+    // Finalmente, liberamos el arreglo principal de punteros.
+    delete[] matriz;
+    
+    // Buena practica: Evitar punteros colgantes (Dangling pointers)
+    matriz = nullptr;
+
+    cout << "\n[OK] Memoria liberada correctamente. Cero fugas de memoria.\n";
+    cout << "=========================================\n";
+
+    return 0;
+}

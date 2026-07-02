@@ -1,0 +1,38 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    int num, fib1, fib2, sig, ant;
+    bool es_primo = true;
+
+    cout << "Ingrese un numero entero positivo: ";
+    cin >> num;
+
+    if (num < 2) es_primo = false;
+    else {
+        for (int i = 2; i < num; i++) {
+            if (num % i == 0) es_primo = false;
+        }
+    }
+
+    if (!es_primo) {
+        cout << "El numero no es primo." << endl;
+    } else {
+        fib1 = 1; fib2 = 1;
+        while (fib2 < num) {
+            sig = fib1 + fib2;
+            fib1 = fib2;
+            fib2 = sig;
+        }
+
+        if (fib2 == num || num == 1) {
+            ant = fib2 - fib1;
+            sig = fib1 + fib2;
+            cout << "Es Fibonacci. Terna: " << ant << ", " << num << ", " << sig << endl;
+        } else {
+            cout << "Es primo, pero NO es un numero Fibonacci." << endl;
+        }
+    }
+    return 0;
+}
+

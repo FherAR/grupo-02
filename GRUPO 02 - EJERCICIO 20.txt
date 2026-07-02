@@ -1,0 +1,193 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <sstream>
+#include <iomanip>
+#include <algorithm>
+#include <cmath>
+#include <limits> // Necesaria para limpiar el buffer de cin
+
+using namespace std;
+
+// Estructura de datos para los estudiantes
+struct Estudiante {
+    string nombre;
+    float nota1, nota2, nota3;
+    float promedio;
+    string grupo;
+};
+
+/**
+ * @brief Permite al usuario crear la base de datos ingresando alumnos por consola.
+ * Guarda los datos en un archivo .txt con formato CSV.
+ */
+void crearBaseDeDatosManual(const string& nombre_archivo, const string& nombre_grupo) {
+    ofstream archivo(nombre_archivo);
+    if (!archivo) {
+        cerr << "[!] Error al crear el archivo " << nombre_archivo << endl;
+        return;
+    }
+
+    int cantidad;
+    cout << "\n--- REGISTRO DE ALUMNOS PARA EL " << nombre_grupo << " ---\n";
+    cout << "¿Cuantos alumnos desea registrar en este grupo?: ";
+    cin >> cantidad;
+
+    // Limpiar el buffer del teclado antes de usar getline
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    for (int i = 0; i < cantidad; i++) {
+        string nombre;
+        float n1, n2, n3;
+
+        cout << "\n> Alumno #" << i + 1 << ":\n";
+        cout << "  Nombre completo: ";
+        getline(cin, nombre);
+        
+        cout << "  Ingrese las 3 notas separadas por un espacio (Ej: 14.5 16 12): ";
+        cin >> n1 >> n2 >> n3;
+        
+        // Limpiar el buffer nuevamente después del cin numérico
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        // Guardar en el archivo con formato separado por comas
+        archivo << nombre << "," << n1 << "," << n2 << "," << n3 << "\n";
+    }
+    
+    archivo.close();
+    cout << "[OK] Datos guardados exitosamente en '" << nombre_archivo << "'.\n";
+}
+
+/**
+ * @brief Lee los estudiantes de un archivo txt.
+ */
+vector<Estudiante> leerGrupo(const string& nombre_archivo, const string& nombre_grupo) {
+    vector<Estudiante> lista;
+    ifstream archivo(nombre_archivo);
+    string linea;
+
+    if (!archivo) {
+        cerr << "[!] Error al abrir " << nombre_archivo << " para lectura." << endl;
+        return lista;
+    }
+
+    while (getline(archivo, linea)) {
+        stringstream ss(linea);
+        string dato;
+        Estudiante est;
+        est.grupo = nombre_grupo;
+
+        getline(ss, est.nombre, ',');
+        getline(ss, dato, ','); est.nota1 = stof(dato);
+        getline(ss, dato, ','); est.nota2 = stof(dato);
+        getline(ss, dato, ','); est.nota3 = stof(dato);
+
+        est.promedio = (est.nota1 + est.nota2 + est.nota3) / 3.0;
+        lista.push_back(est);
+    }
+    archivo.close();
+    return lista;
+}
+
+/**
+ * @brief Guarda un grupo ordenado en un nuevo archivo de texto y lo muestra en consola.
+ */
+void guardarYMostrarReporte(const string& nombre_archivo, const vector<Estudiante>& lista, const string& titulo) {
+    ofstream archivo(nombre_archivo);
+    
+    if (!archivo) return;
+
+    // Usamos stringstream para armar el texto y poder enviarlo tanto al .txt como a la consola
+    stringstream reporte;
+    reporte << "======================================================\n";
+    reporte << "               " << titulo << "               \n";
+    reporte << "======================================================\n";
+    reporte << left << setw(20) << "Estudiante" 
+            << setw(8) << "N1" << setw(8) << "N2" << setw(8) << "N3" 
+            << "PROMEDIO\n";
+    reporte << "------------------------------------------------------\n";
+
+    for (const auto& est : lista) {
+        reporte << left << setw(20) << est.nombre 
+                << fixed << setprecision(1)
+                << setw(8) << est.nota1 
+                << setw(8) << est.nota2 
+                << setw(8) << est.nota3 
+                << setprecision(2) << est.promedio << "\n";
+    }
+    
+    // Escribir en el archivo
+    archivo << reporte.str();
+    archivo.close();
+
+    // Mostrar en consola
+    cout << "\n" << reporte.str();
+    cout << "[Archivo generado: " << nombre_archivo << "]\n";
+}
+
+int main() {
+    cout << "======================================================\n";
+    cout << "    SISTEMA DE CALIFICACIONES - CREACION MANUAL       \n";
+    cout << "======================================================\n";
+
+    // 1. Fase de Creacion de Base de Datos (Ingreso del usuario)
+    crearBaseDeDatosManual("grupoA.txt", "GRUPO A");
+    crearBaseDeDatosManual("grupoB.txt", "GRUPO B");
+
+    cout << "\n>>> PROCESANDO DATOS E INICIANDO ORDENAMIENTO <<<\n";
+
+    // 2. Leer los archivos recien creados
+    vector<Estudiante> grupoA = leerGrupo("grupoA.txt", "Grupo A");
+    vector<Estudiante> grupoB = leerGrupo("grupoB.txt", "Grupo B");
+
+    // 3. Ordenar por merito (de mayor a menor promedio)
+    auto comparadorMerito = [](const Estudiante& a, const Estudiante& b) {
+        return a.promedio > b.promedio;
+    };
+    sort(grupoA.begin(), grupoA.end(), comparadorMerito);
+    sort(grupoB.begin(), grupoB.end(), comparadorMerito);
+
+    // 4. Mostrar y guardar los dos primeros archivos requeridos (Orden de Merito)
+    guardarYMostrarReporte("reporte_ordenado_A.txt", grupoA, "ORDEN DE MERITO - GRUPO A");
+    guardarYMostrarReporte("reporte_ordenado_B.txt", grupoB, "ORDEN DE MERITO - GRUPO B");
+
+    // 5. Calcular el Tercio Superior
+    int limiteA = ceil(grupoA.size() / 3.0);
+    int limiteB = ceil(grupoB.size() / 3.0);
+
+    // 6. Generar, mostrar y guardar el tercer archivo (Tercio Superior)
+    string nombre_tercio = "tercio_superior_global.txt";
+    ofstream archivoTercio(nombre_tercio);
+    
+    if (archivoTercio) {
+        stringstream reporteTercio;
+        reporteTercio << "\n======================================================\n";
+        reporteTercio << "         CUADRO DE HONOR: TERCIO SUPERIOR             \n";
+        reporteTercio << "======================================================\n";
+
+        reporteTercio << "\n>>> DESTACADOS DEL GRUPO A <<<\n";
+        for (int i = 0; i < limiteA; i++) {
+            reporteTercio << "- " << left << setw(20) << grupoA[i].nombre 
+                          << " | Promedio: " << fixed << setprecision(2) << grupoA[i].promedio << "\n";
+        }
+
+        reporteTercio << "\n>>> DESTACADOS DEL GRUPO B <<<\n";
+        for (int i = 0; i < limiteB; i++) {
+            reporteTercio << "- " << left << setw(20) << grupoB[i].nombre 
+                          << " | Promedio: " << fixed << setprecision(2) << grupoB[i].promedio << "\n";
+        }
+
+        archivoTercio << reporteTercio.str();
+        archivoTercio.close();
+        
+        cout << reporteTercio.str();
+        cout << "\n[Archivo generado: " << nombre_tercio << "]\n";
+    }
+
+    cout << "\n======================================================\n";
+    cout << "[!] Proceso finalizado exitosamente.\n";
+    cout << "======================================================\n";
+
+    return 0;
+}

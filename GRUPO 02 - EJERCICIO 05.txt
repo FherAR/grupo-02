@@ -1,0 +1,66 @@
+#include <iostream>
+
+using namespace std;
+
+/**
+ * @brief Calcula el factorial usando un bucle tradicional (Iterativo).
+ * Es mas eficiente en terminos de memoria RAM.
+ */
+unsigned long long factorialIterativo(int n) {
+    unsigned long long resultado = 1;
+    for (int i = 1; i <= n; i++) {
+        resultado *= i;
+    }
+    return resultado;
+}
+
+/**
+ * @brief Calcula el factorial llamándose a sí misma (Recursivo).
+ * Es más elegante y cercano a la definición matemática pura.
+ */
+unsigned long long factorialRecursivo(int n) {
+    // Caso base: 0! y 1! siempre son 1
+    if (n == 0 || n == 1) {
+        return 1;
+    }
+    // Llamada recursiva
+    return n * factorialRecursivo(n - 1);
+}
+
+int main() {
+    int numero;
+
+    cout << "=========================================\n";
+    cout << "          CALCULADORA DE FACTORIAL       \n";
+    cout << "=========================================\n";
+    
+    cout << "Ingrese un numero entero positivo (maximo 20): ";
+    cin >> numero;
+
+    // 1. Validacion de entrada
+    if (numero < 0) {
+        cout << "[!] Error: El factorial no esta definido para numeros negativos.\n";
+        return 1;
+    } 
+    else if (numero > 20) {
+        cout << "[!] Advertencia: Los factoriales mayores a 20! superan el limite \n";
+        cout << "    de memoria de 64 bits (unsigned long long) en C++.\n";
+        return 1;
+    }
+
+    // 2. Calculo y resultados
+    cout << "\n> Resultados para " << numero << "! :\n";
+    
+    unsigned long long resIterativo = factorialIterativo(numero);
+    cout << "  -> Metodo Iterativo: " << resIterativo << "\n";
+
+    unsigned long long resRecursivo = factorialRecursivo(numero);
+    cout << "  -> Metodo Recursivo: " << resRecursivo << "\n";
+
+    cout << "=========================================\n";
+
+    return 0;
+}
+
+
+

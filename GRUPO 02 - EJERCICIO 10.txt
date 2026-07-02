@@ -1,0 +1,49 @@
+
+#include <iostream>
+
+using namespace std;
+
+int main() {
+    int tamano;
+
+    // 1. Solicitar el tamaño en tiempo de ejecución
+    cout << "Ingrese el tamano del vector dinamico: ";
+    cin >> tamano;
+
+    // Validar que el tamaño sea lógico
+    if (tamano <= 0) {
+        cout << "El tamano debe ser mayor a cero." << endl;
+        return 1;
+    }
+
+    // 2. Asignación dinámica de memoria usando 'new'
+    // 'vector' es un puntero que almacena la dirección de inicio del bloque asignado
+    int* vector = new int[tamano];
+
+    // 3. Trabajar con el vector (Llenado de datos)
+    cout << "\n--- Introduciendo datos ---" << endl;
+    for (int i = 0; i < tamano; i++) {
+        cout << "Elemento [" << i << "]: ";
+        cin >> vector[i]; // Se puede usar la sintaxis de corchetes tradicional
+    }
+
+    // 4. Mostrar los datos almacenados
+    cout << "\n--- Contenido del Vector Dinamico ---" << endl;
+    cout << "[ ";
+    for (int i = 0; i < tamano; i++) {
+        cout << vector[i] << " ";
+    }
+    cout << "]" << endl;
+
+    // 5. Liberar la memoria usando 'delete[]'
+    // CRUCIAL: Se usan corchetes '[]' porque reservamos un arreglo, no una variable única.
+    delete[] vector;
+
+    // 6. Buena práctica: Evitar punteros colgantes (Dangling Pointers)
+    // Al apuntar a nullptr, nos aseguramos de que el puntero no intente acceder a memoria basura.
+    vector = nullptr;
+
+    cout << "\nMemoria liberada y puntero limpiado exitosamente." << endl;
+
+    return 0;
+}

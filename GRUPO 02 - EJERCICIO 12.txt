@@ -1,0 +1,153 @@
+#include <iostream>
+#include <string>
+#include <fstream>
+#include <vector>
+
+using namespace std;
+
+struct Alumno {
+    string nombre;
+    float PC1, Parcial_1, EC1;
+    float PC2, Parcial_Final, EC2; 
+    float Nota_final, EP1, EP2;
+};
+
+// Módulo de Autenticación
+bool verificar_login(const string& user_input, const string& pass_input) {
+    ifstream archivo_usuarios("usuarios.txt");
+    
+    if (!archivo_usuarios.is_open()) {
+        cerr << "Error: No se pudo encontrar la base de datos usuarios.txt" << endl;
+        return false;
+    }
+
+    string user_db, pass_db;
+    while (archivo_usuarios >> user_db >> pass_db) {
+        if (user_db == user_input && pass_db == pass_input) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Función auxiliar para validar las notas por teclado
+float solicitar_nota(const string& mensaje) {
+    float nota;
+    while (true) {
+        cout << mensaje;
+        cin >> nota;
+        if (nota >= 0 && nota <= 20) {
+            return nota;
+        }
+        cout << "[!] Error: La nota debe estar entre 0 y 20. Intente de nuevo.\n";
+    }
+}
+
+int main() {
+    string input_usuario, input_password;
+    cout << "---AUTENTICACION REQUERIDA---\n";
+    cout << "Usuario: ";
+    cin >> input_usuario;
+    cout << "Contrasena: ";
+    cin >> input_password;
+
+    if (!verificar_login(input_usuario, input_password)) {
+        cout << "\n[!] Acceso denegado. Credenciales incorrectas o usuario no registrado.\n";
+        return 1;
+    }
+
+    cout << "\n[Acceso concedido]\n\n";
+    
+    // Apertura de ambos archivos de salida
+    ofstream salida_promedios("Promedio.txt");
+    ofstream salida_notas("Notas.txt");
+
+    if (!salida_promedios || !salida_notas) {
+        cout << "Error al crear los archivos de salida (Promedio.txt o Notas.txt)." << endl;
+        return 1;
+    }
+
+    cout << "--- SISTEMA DE GESTION ACADEMICA ---\n";
+    
+    int cantidad_alumnos;
+    cout << "¿Cuantos alumnos desea registrar/procesar?: ";
+    cin >> cantidad_alumnos;
+    
+    vector<Alumno> lista;
+
+    // Bucle estructurado para la cantidad exacta de alumnos solicitada
+    for (int i = 0; i < cantidad_alumnos; i++) {
+        Alumno p;
+        
+        cin.ignore(256, '\n'); // Limpia el búfer para evitar que getline se salte el nombre
+
+        cout << "\n=========================================\n";
+        cout << "Datos del Alumno #" << i + 1 << " de " << cantidad_alumnos << endl;
+        cout << "Ingrese el NOMBRE COMPLETO del alumno: ";
+        getline(cin, p.nombre); 
+
+        cout << "\n--- NOTAS EVALUACION 1 (EP1) ---\n";
+        p.EC1 = solicitar_nota("Ingrese nota EC1: ");
+        p.PC1 = solicitar_nota("Ingrese nota PC1: ");
+        p.Parcial_1 = solicitar_nota("Ingrese nota Parcial 1: ");
+
+        cout << "\n--- NOTAS EVALUACION 2 (EP2) ---\n";
+        p.EC2 = solicitar_nota("Ingrese nota EC2: ");
+        p.PC2 = solicitar_nota("Ingrese nota PC2: ");
+        p.Parcial_Final = solicitar_nota("Ingrese nota Parcial Final: ");
+
+        // Cálculo de promedios
+        p.EP1 = (p.EC1 * 0.15) + (p.PC1 * 0.40) + (p.Parcial_1 * 0.45);
+        p.EP2 = (p.EC2 * 0.15) + (p.PC2 * 0.40) + (p.Parcial_Final * 0.45);
+        p.Nota_final = (p.EP1 + p.EP2) / 2;
+
+        lista.push_back(p);
+    }
+    
+    // Encabezados de los archivos
+    salida_promedios << "REPORTE DE NOTAS PROCESADAS\n";
+    salida_promedios << "Usuario / Profesor: " << input_usuario << "\n";
+    salida_promedios << "----------------------\n";
+
+    salida_notas << "REGISTRO GENERAL DE NOTAS INGRESADAS\n";
+    salida_notas << "Usuario / Profesor: " << input_usuario << "\n";
+    salida_notas << "----------------------\n";
+    
+    // Escritura en ambos archivos en paralelo
+    for (auto &alumno : lista) {
+        // 1. Guardar en Promedio.txt
+        salida_promedios << "Alumno: " << alumno.nombre << endl;
+        salida_promedios << "EP1: " << alumno.EP1 << endl;
+        salida_promedios << "EP2: " << alumno.EP2 << endl;
+        salida_promedios << "Promedio Final: " << alumno.Nota_final << endl;
+
+        if (alumno.Nota_final > 10.5) {
+            salida_promedios << "Estado: APROBADO";
+        }
+        else if (alumno.Nota_final >= 9.5) {
+            salida_promedios << "Estado: SUSTITUTORIO";
+        }
+        else {
+            salida_promedios << "Estado: DESAPROBADO";
+        }
+        salida_promedios << "\n-------------------------\n";
+
+        // 2. Guardar en Notas.txt
+        salida_notas << "Alumno: " << alumno.nombre << endl;
+        salida_notas << "Notas EP1 -> EC1: " << alumno.EC1 << " | PC1: " << alumno.PC1 << "  | Parcial 1: " << alumno.Parcial_1 << endl;
+        salida_notas << "Notas EP2 -> EC2: " << alumno.EC2 << " | PC2: " << alumno.PC2 << "  | Parcial Final: " << alumno.Parcial_Final << endl;
+        salida_notas << "-------------------------\n";
+    }
+
+    // Cierre de flujos de archivos
+    salida_promedios.close();
+    salida_notas.close();
+
+    cout << "\n[!] Proceso terminado con exito.\n";
+    cout << " -> Se procesaron " << cantidad_alumnos << " alumnos.\n";
+    cout << " -> Archivo 'Notas.txt' generado con exito.\n";
+    cout << " -> Archivo 'Promedio.txt' generado con exito.\n";
+
+    return 0;
+}
+

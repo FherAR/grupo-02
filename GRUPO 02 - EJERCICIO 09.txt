@@ -1,0 +1,101 @@
+#include <iostream>
+#include <vector>
+#include <cstdlib> // Necesaria para rand() y srand()
+#include <ctime>   // Necesaria para time()
+
+using namespace std;
+
+// Función auxiliar para imprimir matrices y evitar repetir código
+void imprimirMatriz(const vector<vector<int>>& M, int n) {
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            cout << M[i][j] << "\t";
+        }
+        cout << "\n";
+    }
+}
+
+int main() {
+    int opcion, n;
+
+    // 1. Menú de opciones
+    cout << "--- MULTIPLICACION DE MATRICES CUADRADAS ---\n";
+    cout << "Seleccione un metodo de ingreso:\n";
+    cout << "1. Generar valores aleatoriamente\n";
+    cout << "2. Ingresar los valores manualmente\n";
+    cout << "Opcion: ";
+    cin >> opcion;
+
+    // Validar opción
+    if (opcion != 1 && opcion != 2) {
+        cout << "Opcion no valida. Saliendo del programa...\n";
+        return 1;
+    }
+
+    // 2. Pedir la dimensión
+    cout << "\nIngrese la dimension (N) para las matrices cuadradas (NxN): ";
+    cin >> n;
+
+    // Inicializar las matrices
+    vector<vector<int>> A(n, vector<int>(n));
+    vector<vector<int>> B(n, vector<int>(n));
+    vector<vector<int>> C(n, vector<int>(n, 0));
+
+    // 3. Lógica según la opción elegida
+    if (opcion == 1) {
+        // Inicializar la semilla para que los números sean diferentes en cada ejecución
+        srand(time(0)); 
+        
+        cout << "\nGenerando matrices aleatorias con valores entre 1 y 10...\n";
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                // Genera un número aleatorio entre 1 y 10
+                A[i][j] = rand() % 10 + 1; 
+                B[i][j] = rand() % 10 + 1;
+            }
+        }
+        
+        // Imprimir las matrices generadas para que sepas qué se va a multiplicar
+        cout << "\n--- Matriz A ---\n";
+        imprimirMatriz(A, n);
+        cout << "\n--- Matriz B ---\n";
+        imprimirMatriz(B, n);
+
+    } else {
+        // Ingreso manual
+        cout << "\n--- Ingresando valores para la Matriz A ---\n";
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                cout << "A[" << i << "][" << j << "]: ";
+                cin >> A[i][j];
+            }
+        }
+        cout << "\n--- Ingresando valores para la Matriz B ---\n";
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                cout << "B[" << i << "][" << j << "]: ";
+                cin >> B[i][j];
+            }
+        }
+    }
+
+    // 4. Multiplicación de las matrices (Misma lógica algorítmica)
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            for (int k = 0; k < n; k++) {
+                C[i][j] += A[i][k] * B[k][j];
+            }
+        }
+    }
+
+    // 5. Imprimir la Matriz Resultado
+    cout << "\n--- Matriz Resultado (A x B) ---\n";
+    imprimirMatriz(C, n);
+
+    return 0;
+}
+
+
+
+
+

@@ -1,0 +1,41 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    int d1, m1, a1, d2, m2, a2;
+    int intentos = 0;
+    const int MAXINTENTOS = 3;
+
+    while (intentos < MAXINTENTOS) {
+        cout << "Intento " << intentos + 1 << " de " << MAXINTENTOS << endl;
+        cout << "Ingrese dia de la fecha 1 (0 para salir): ";
+        cin >> d1;
+
+        if (d1 == 0) {
+            intentos = MAXINTENTOS + 1; 
+        } else {
+            cout << "Ingrese mes y ano de la fecha 1: ";
+            cin >> m1 >> a1;
+            cout << "Ingrese dia, mes y ano de la fecha 2: ";
+            cin >> d2 >> m2 >> a2;
+
+            if (a1 < a2) cout << "La fecha 1 es anterior\n";
+            else if (a1 > a2) cout << "La fecha 2 es anterior\n";
+            else if (m1 < m2) cout << "La fecha 1 es anterior\n";
+            else if (m1 > m2) cout << "La fecha 2 es anterior\n";
+            else if (d1 < d2) cout << "La fecha 1 es anterior\n";
+            else if (d1 > d2) cout << "La fecha 2 es anterior\n";
+            else cout << "Ambas fechas son iguales\n";
+            
+            intentos++;
+        }
+    }
+    if (intentos == MAXINTENTOS) {
+        cout << "Lo siento, ha perdido\n";
+    }
+    return 0;
+}
+
+
+
+

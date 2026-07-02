@@ -1,0 +1,130 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <sstream>
+#include <iomanip> // Para std::fixed y std::setprecision
+
+using namespace std;
+
+// Estructura para manejar los datos en memoria
+struct Producto {
+    int id;
+    string nombre;
+    float precio_base;
+    int stock;
+    float precio_final;
+};
+
+/**
+ * @brief Genera el archivo inicial "productos.txt" simulando una base de datos.
+ */
+void crearArchivoInicial() {
+    ofstream archivo("productos.txt");
+    
+    if (!archivo) {
+        cerr << "Error al crear el archivo base." << endl;
+        return;
+    }
+
+    // Formato: ID,Nombre del Producto,Precio,Stock
+    archivo << "101,Transformers: Fall of Cybertron (PS3),120.50,5\n";
+    archivo << "102,Transformers: Dark of the Moon (BLUS-30709),85.00,3\n";
+    archivo << "103,Suscripcion Crunchyroll Anual,120.00,15\n";
+    archivo << "104,Suscripcion YouTube Premium (Familiar),35.50,20\n";
+    archivo << "105,Figura Coleccionable EVA-01 Evangelion,250.00,2\n";
+    archivo << "106,Combo Entradas Premium Cineplanet,45.00,10\n";
+
+    archivo.close();
+    cout << "[OK] Archivo 'productos.txt' generado con el inventario inicial.\n";
+}
+
+/**
+ * @brief Lee los productos, aplica descuentos lógicos y genera el reporte.
+ */
+void procesarInventario() {
+    ifstream archivo_entrada("productos.txt");
+    ofstream archivo_salida("reporte_final.txt");
+
+    if (!archivo_entrada || !archivo_salida) {
+        cerr << "Error al abrir los archivos para lectura/escritura." << endl;
+        return;
+    }
+
+    vector<Producto> inventario;
+    string linea;
+
+    // 1. Leer el archivo línea por línea
+    while (getline(archivo_entrada, linea)) {
+        stringstream ss(linea);
+        string dato;
+        Producto p;
+
+        // Extraer datos separados por comas
+        getline(ss, dato, ',');
+        p.id = stoi(dato); // Convierte string a int
+        
+        getline(ss, p.nombre, ',');
+        
+        getline(ss, dato, ',');
+        p.precio_base = stof(dato); // Convierte string a float
+        
+        getline(ss, dato, ',');
+        p.stock = stoi(dato);
+
+        inventario.push_back(p);
+    }
+    archivo_entrada.close();
+
+    // 2. Escribir encabezado en el reporte final y en consola
+    string encabezado = "======================================================================\n"
+                        "                   REPORTE FINAL DE INVENTARIO                        \n"
+                        "======================================================================\n";
+    
+    archivo_salida << encabezado;
+    cout << "\n" << encabezado;
+
+    // 3. Procesar descuentos y generar salidas
+    for (auto& prod : inventario) {
+        float descuento = 0.0;
+
+        // Lógica de descuentos:
+        // Si cuesta más de 100 soles, 15% de descuento. Si no, 5% de descuento.
+        if (prod.precio_base > 100.0) {
+            descuento = 0.15; // 15%
+        } else {
+            descuento = 0.05; // 5%
+        }
+
+        prod.precio_final = prod.precio_base - (prod.precio_base * descuento);
+
+        // Formatear el texto de salida (usamos fixed y setprecision para manejar 2 decimales)
+        stringstream texto_reporte;
+        texto_reporte << "ID: " << prod.id << " | " << prod.nombre << "\n"
+                      << " -> Stock: " << prod.stock << " uds.\n"
+                      << fixed << setprecision(2)
+                      << " -> Precio Base: S/ " << prod.precio_base << "\n"
+                      << " -> Descuento Aplicado: " << (descuento * 100) << "%\n"
+                      << " -> PRECIO FINAL: S/ " << prod.precio_final << "\n"
+                      << "----------------------------------------------------------------------\n";
+
+        // Imprimir tanto en el archivo como en la consola
+        archivo_salida << texto_reporte.str();
+        cout << texto_reporte.str();
+    }
+
+    archivo_salida.close();
+    cout << "\n[OK] El reporte ha sido guardado exitosamente en 'reporte_final.txt'.\n";
+}
+
+int main() {
+    cout << "Iniciando Sistema de Gestion de Inventarios...\n\n";
+    
+    // Paso 1: Crear los datos de prueba
+    crearArchivoInicial();
+    
+    // Paso 2: Leer, procesar y guardar el reporte
+    procesarInventario();
+    
+    return 0;
+}

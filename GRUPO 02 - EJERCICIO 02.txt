@@ -1,0 +1,99 @@
+#include <iostream>
+#include <vector>
+#include <numeric> // Necesaria para std::accumulate
+#include <cstdlib> // Para rand() y srand()
+#include <ctime>   // Para time()
+#include <string>  // Para manejar el nombre del alumno
+#include <iomanip> // Para formatear los decimales del promedio
+
+using namespace std;
+
+/**
+ * @brief Función para imprimir las notas con un decimal
+ */
+void imprimirNotas(const vector<float>& notas) {
+    cout << "[ ";
+    for (float nota : notas) {
+        cout << fixed << setprecision(1) << nota << " ";
+    }
+    cout << "]" << endl;
+}
+
+int main() {
+    // Inicializar la semilla aleatoria
+    srand(time(0));
+
+    string nombre;
+    int opcion, n;
+
+    cout << "=========================================\n";
+    cout << "      CALCULO DE PROMEDIO DE NOTAS       \n";
+    cout << "=========================================\n";
+    
+    // 1. Ingresar el nombre del alumno
+    cout << "Ingrese el nombre del alumno: ";
+    getline(cin, nombre);
+
+    // 2. Menú de opciones
+    cout << "\nElige el metodo de ingreso de notas:\n";
+    cout << "1. Ingresar las notas manualmente\n";
+    cout << "2. Generar notas aleatoriamente (0 a 20)\n";
+    cout << "Opcion: ";
+    cin >> opcion;
+
+    if (opcion != 1 && opcion != 2) {
+        cout << "Opcion no valida. Saliendo del programa...\n";
+        return 1;
+    }
+
+    cout << "\nIngrese la cantidad de notas a evaluar: ";
+    cin >> n;
+
+    if (n <= 0) {
+        cout << "La cantidad debe ser mayor a cero.\n";
+        return 1;
+    }
+
+    // Declarar el vector de tipo float para manejar decimales
+    vector<float> notas(n);
+
+    // 3. Llenar el vector
+    if (opcion == 1) {
+        cout << "\n--- Ingreso Manual ---\n";
+        for (int i = 0; i < n; i++) {
+            cout << "Nota " << i + 1 << ": ";
+            cin >> notas[i];
+            
+            // Pequeña validación extra
+            while (notas[i] < 0 || notas[i] > 20) {
+                cout << "  [!] Error: La nota debe estar entre 0 y 20. Intente de nuevo: ";
+                cin >> notas[i];
+            }
+        }
+    } else {
+        cout << "\n--- Generacion Aleatoria ---\n";
+        cout << "Generando notas al azar...\n";
+        for (int i = 0; i < n; i++) {
+            // Genera una nota aleatoria entre 0 y 20
+            notas[i] = rand() % 21; 
+        }
+    }
+
+    // Mostrar las notas registradas
+    cout << "\n> Notas registradas para " << nombre << ":\n  ";
+    imprimirNotas(notas);
+
+    // 4. Calcular el promedio
+    // El '0.0f' asegura que la acumulación se haga utilizando precisión decimal (float)
+    float suma_total = accumulate(notas.begin(), notas.end(), 0.0f);
+    float promedio = suma_total / n;
+
+    // 5. Imprimir el reporte final
+    cout << "\n=========================================\n";
+    cout << "  ALUMNO: " << nombre << "\n";
+    cout << "  PROMEDIO FINAL: " << fixed << setprecision(2) << promedio << "\n";
+    cout << "=========================================\n";
+
+    return 0;
+}
+

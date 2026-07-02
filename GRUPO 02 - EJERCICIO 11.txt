@@ -1,0 +1,65 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+/**
+ * @brief Función genérica para intercambiar dos valores usando referencias.
+ * El uso de 'template <typename T>' permite que el compilador adapte 
+ * automáticamente la función al tipo de dato que le enviemos.
+ */
+template <typename T>
+void intercambiar(T& a, T& b) {
+    T auxiliar = a; // Guardamos el valor original de 'a'
+    a = b;          // Sobrescribimos 'a' con el valor de 'b'
+    b = auxiliar;   // Asignamos a 'b' el valor guardado originalmente en 'a'
+}
+
+/**
+ * @brief Función auxiliar para mostrar el estado de las variables en consola.
+ * Mantiene el código 'main' limpio y evita repetir líneas de 'cout'.
+ */
+template <typename T>
+void mostrarEstado(const string& etiqueta, const T& val1, const T& val2) {
+    cout << "\n[" << etiqueta << "]" << endl;
+    cout << " -> Variable 1: " << val1 << endl;
+    cout << " -> Variable 2: " << val2 << endl;
+    cout << "-----------------------------------" << endl;
+}
+
+int main() {
+    cout << "===================================\n";
+    cout << "  INTERCAMBIO DE VALORES DINAMICO  \n";
+    cout << "===================================\n";
+
+    // --- PRUEBA 1: Con números ingresados por el usuario ---
+    int num1, num2;
+    cout << "\n1. Probando con numeros enteros (int)\n";
+    cout << "Ingrese el primer numero: ";
+    cin >> num1;
+    cout << "Ingrese el segundo numero: ";
+    cin >> num2;
+
+    mostrarEstado("ESTADO INICIAL", num1, num2);
+    
+    // Llamada a la función por referencia
+    intercambiar(num1, num2);
+    
+    mostrarEstado("ESTADO FINAL (Intercambiado)", num1, num2);
+
+
+    // --- PRUEBA 2: Demostración automática con texto ---
+    string texto1 = "San Marcos";
+    string texto2 = "Ingenieria";
+    
+    cout << "\n2. Demostracion automatica con textos (string)\n";
+    mostrarEstado("ESTADO INICIAL", texto1, texto2);
+    
+    // La misma función 'intercambiar' funciona mágicamente para strings
+    intercambiar(texto1, texto2);
+    
+    mostrarEstado("ESTADO FINAL (Intercambiado)", texto1, texto2);
+
+    cout << "\nPrograma finalizado exitosamente.\n";
+    return 0;
+}

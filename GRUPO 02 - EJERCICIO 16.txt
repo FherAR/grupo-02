@@ -1,0 +1,101 @@
+#include <iostream>
+#include <vector>
+#include <utility> // Necesaria para std::swap
+#include <chrono>  // Necesaria para medir el tiempo de ejecucion
+#include <string>
+
+using namespace std;
+using namespace std::chrono; // Para no escribir std::chrono:: a cada rato
+
+/**
+ * @brief Imprime el vector de forma limpia.
+ */
+template <typename T>
+void imprimirVector(const vector<T>& vec) {
+    cout << "[ ";
+    for (const auto& elemento : vec) {
+        cout << elemento << " ";
+    }
+    cout << "]" << endl;
+}
+
+/**
+ * @brief Función principal de partición (El corazón de QuickSort).
+ * Toma el último elemento como pivote y coloca los menores a la izquierda
+ * y los mayores a la derecha.
+ */
+template <typename T>
+int particion(vector<T>& vec, int bajo, int alto) {
+    T pivote = vec[alto]; // Elegimos el último elemento como pivote
+    int i = (bajo - 1);   // Índice del elemento más pequeño
+
+    for (int j = bajo; j <= alto - 1; j++) {
+        // Si el elemento actual es menor que el pivote
+        if (vec[j] < pivote) {
+            i++; // Incrementamos el índice del menor
+            swap(vec[i], vec[j]); // Intercambiamos usando std::swap
+        }
+    }
+    // Colocamos el pivote en su posición correcta
+    swap(vec[i + 1], vec[alto]);
+    return (i + 1); // Devolvemos el índice de partición
+}
+
+/**
+ * @brief Función recursiva QuickSort original.
+ */
+template <typename T>
+void quickSortRecursivo(vector<T>& vec, int bajo, int alto) {
+    if (bajo < alto) {
+        // pi es el índice de partición, vec[pi] ya está en su lugar correcto
+        int pi = particion(vec, bajo, alto);
+
+        // Ordenamos recursivamente los elementos antes y después de la partición
+        quickSortRecursivo(vec, bajo, pi - 1);
+        quickSortRecursivo(vec, pi + 1, alto);
+    }
+}
+
+/**
+ * @brief Función envoltorio (Wrapper) para un uso más limpio en el main.
+ * Así el usuario solo manda el vector y no se preocupa por los índices.
+ */
+template <typename T>
+void ordenarQuickSort(vector<T>& vec) {
+    if (!vec.empty()) {
+        quickSortRecursivo(vec, 0, vec.size() - 1);
+    }
+}
+
+int main() {
+    cout << "=========================================\n";
+    cout << "       ALGORITMO QUICKSORT OPTIMIZADO    \n";
+    cout << "=========================================\n";
+
+    // --- Vector de prueba ---
+    vector<double> datos = {10.5, 7.2, 8.9, 9.1, 1.4, 5.0, 3.14, 2.71};
+    
+    cout << "\n> Estado Inicial:\n  ";
+    imprimirVector(datos);
+
+    // --- Iniciar el cronómetro ---
+    auto inicio = high_resolution_clock::now();
+
+    // Llamada limpia gracias a la función envoltorio
+    ordenarQuickSort(datos);
+
+    // --- Detener el cronómetro ---
+    auto fin = high_resolution_clock::now();
+    
+    // Calcular la duración en microsegundos
+    auto duracion = duration_cast<microseconds>(fin - inicio);
+
+    cout << "\n> Estado Ordenado:\n  ";
+    imprimirVector(datos);
+
+    cout << "\n-----------------------------------------\n";
+    cout << "[!] Tiempo de ejecucion: " << duracion.count() << " microsegundos.\n";
+    cout << "=========================================\n";
+
+    return 0;
+}
